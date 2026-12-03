@@ -29,6 +29,54 @@
   },
   "before_after": [
     {
+      "id": "demo-3-full-4-stage",
+      "category": "tvc",
+      "categoryLabel": "TVC / ADS",
+      "title": "Demo 3 — Full 4-Stage",
+      "desc": "Demo 3: All 4 grading stages uploaded through AK Studio Manager.",
+      "camera": "Sony VENICE 2 • S-Gamut3.Cine / S-Log3",
+      "pipeline": "ACEScct • P3-D65 Theatrical",
+      "deliverable": "Rec.709 • 4K Master",
+      "mainPage": true,
+      "beforeImg": "assets/demo-3-full-4-stage_before.png",
+      "rec709Img": "assets/demo-3-full-4-stage_rec709.png",
+      "baseImg": "assets/demo-3-full-4-stage_base.png",
+      "afterImg": "assets/demo-3-full-4-stage_after.png",
+      "videoUrl": ""
+    },
+    {
+      "id": "demo-2-backend-only",
+      "category": "songs",
+      "categoryLabel": "SONGS / MUSIC VIDEOS",
+      "title": "Demo 2 — Backend Only",
+      "desc": "Demo 2: Backend Only (shows on Before/After page only, not Main Page).",
+      "camera": "RED V-Raptor 8K • IPP2",
+      "pipeline": "DaVinci Wide Gamut (DWG)",
+      "deliverable": "Rec.709 • 4K Master",
+      "mainPage": false,
+      "beforeImg": "assets/demo-2-backend-only_before.png",
+      "rec709Img": "",
+      "baseImg": "",
+      "afterImg": "assets/demo-2-backend-only_after.png",
+      "videoUrl": ""
+    },
+    {
+      "id": "demo-1-log-rec709",
+      "category": "films",
+      "categoryLabel": "WEB SERIES & FILMS",
+      "title": "Demo 1 — Log + Rec709",
+      "desc": "Demo 1: Uploaded Log + Rec.709 only (no Advanced Grade) — Main Page + Before/After.",
+      "camera": "ARRI Alexa Mini LF • LogC4",
+      "pipeline": "ACEScct • DaVinci Resolve",
+      "deliverable": "Rec.709 • 4K Master",
+      "mainPage": true,
+      "beforeImg": "assets/demo-1-log-rec709_before.png",
+      "rec709Img": "assets/demo-1-log-rec709_rec709.png",
+      "baseImg": "",
+      "afterImg": "assets/demo-1-log-rec709_rec709.png",
+      "videoUrl": ""
+    },
+    {
       "id": "test-i",
       "category": "tvc",
       "categoryLabel": "TVC / ADS",
@@ -514,5 +562,5 @@
       "poster": "assets/imdb_posters/haunting-love-story.jpg"
     }
   ],
-  "updated_at": "2026-12-03T14:06:26.656811+00:00"
+  "updated_at": "2026-12-03T14:46:36.672583+00:00"
 }
