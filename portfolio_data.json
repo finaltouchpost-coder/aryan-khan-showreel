@@ -207,6 +207,7 @@
       "id": "kevin-knife",
       "title": "Kevin Knife - A Killer Mystery",
       "year": "2026",
+      "month": 12,
       "type": "Feature Film (Upcoming)",
       "dept": "Color",
       "role": "DI Colorist • Post-production",
@@ -477,7 +478,8 @@
       "role": "DI Colorist • Post-production",
       "visible": true,
       "imdb_url": "https://www.imdb.com/title/tt36415133/",
-      "cast": "Namashi Chakraborthy, Mithun Chakraborty, Dipika Singh"
+      "cast": "Namashi Chakraborthy, Mithun Chakraborty, Dipika Singh",
+      "poster": "assets/imdb_posters/haunting-love-story.jpg"
     }
   ]
 }

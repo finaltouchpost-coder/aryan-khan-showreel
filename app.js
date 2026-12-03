@@ -106,12 +106,14 @@ function setSliderPosition(clientX) {
 }
 
 let isDragging = false;
-baSlider.addEventListener('mousedown', (e) => { isDragging = true; setSliderPosition(e.clientX); });
-window.addEventListener('mouseup', () => (isDragging = false));
-window.addEventListener('mousemove', (e) => { if (isDragging) setSliderPosition(e.clientX); });
-baSlider.addEventListener('touchstart', (e) => { isDragging = true; setSliderPosition(e.touches[0].clientX); }, { passive: true });
-window.addEventListener('touchend', () => (isDragging = false));
-window.addEventListener('touchmove', (e) => { if (isDragging) setSliderPosition(e.touches[0].clientX); }, { passive: true });
+if (baSlider) {
+  baSlider.addEventListener('mousedown', (e) => { isDragging = true; setSliderPosition(e.clientX); });
+  window.addEventListener('mouseup', () => (isDragging = false));
+  window.addEventListener('mousemove', (e) => { if (isDragging) setSliderPosition(e.clientX); });
+  baSlider.addEventListener('touchstart', (e) => { isDragging = true; setSliderPosition(e.touches[0].clientX); }, { passive: true });
+  window.addEventListener('touchend', () => (isDragging = false));
+  window.addEventListener('touchmove', (e) => { if (isDragging) setSliderPosition(e.touches[0].clientX); }, { passive: true });
+}
 
 let activeStage = 'advanced';
 let activeMediaMode = 'stills';
@@ -230,8 +232,9 @@ document.getElementById('categoryTabs').addEventListener('click', (e) => {
   const firstMatch = activeFilter === 'all'
     ? APP_DATA.before_after[0]
     : APP_DATA.before_after.find((p) => p.category === activeFilter);
-  if (firstMatch) selectProject(firstMatch.id);
+  if (firstMatch && baSlider) selectProject(firstMatch.id);
   else renderProjects();
+  renderMultiBeforeAfter();
 });
 
 /* Advanced Grading Node Tree */
@@ -525,6 +528,99 @@ function showDemoToast(msg) {
   toastTimer = setTimeout(() => toast.classList.remove('show'), 3200);
 }
 
+function renderMultiBeforeAfter() {
+  const multiGrid = document.getElementById('multiBaGrid');
+  if (!multiGrid) return;
+  const list = activeFilter === 'all'
+    ? APP_DATA.before_after
+    : APP_DATA.before_after.filter((p) => p.category === activeFilter);
+
+  multiGrid.innerHTML = list.map((p, idx) => `
+    <div class="slider-stage-card" data-card-id="${p.id}">
+      <div class="ba-slider multi-slider" id="multiSlider_${idx}" oncontextmenu="return false;">
+        <img id="multiAfter_${idx}" src="${p.afterImg}" alt="After" class="ba-img" draggable="false" />
+        <div class="ba-before-wrap" id="multiWrap_${idx}">
+          <img src="${p.beforeImg}" alt="Before" class="ba-img" draggable="false" />
+        </div>
+        <span class="ba-badge ba-badge-left">RAW / LOG</span>
+        <span class="ba-badge ba-badge-right" id="multiBadge_${idx}">ADVANCED GRADE</span>
+        <div class="ba-divider" id="multiDiv_${idx}">
+          <div class="ba-handle">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+              <path d="M15 18l-6-6 6-6" transform="translate(-4, 0)" />
+              <path d="M9 18l6-6-6-6" transform="translate(4, 0)" />
+            </svg>
+          </div>
+        </div>
+      </div>
+
+      <div class="stage-selector-bar">
+        <div class="stage-btns">
+          <button class="stage-btn" onclick="setMultiStage(${idx}, '${p.id}', 'log', this)">1. Log</button>
+          <button class="stage-btn" onclick="setMultiStage(${idx}, '${p.id}', 'rec709', this)">2. Rec.709</button>
+          <button class="stage-btn" onclick="setMultiStage(${idx}, '${p.id}', 'base', this)">3. Base</button>
+          <button class="stage-btn active" onclick="setMultiStage(${idx}, '${p.id}', 'advanced', this)">4. Advanced</button>
+        </div>
+        ${p.videoUrl ? `<a href="${p.videoUrl}" target="_blank" class="btn btn-secondary btn-sm">Video Breakdown ↗</a>` : ''}
+      </div>
+
+      <div class="active-project-bar">
+        <div class="proj-info">
+          <span class="proj-cat-pill">${p.categoryLabel}</span>
+          <h3>${p.title}</h3>
+          <p>${p.desc}</p>
+        </div>
+        <div class="proj-specs">
+          <div class="spec-box"><span class="spec-k">Camera</span><span class="spec-v">${p.camera}</span></div>
+          <div class="spec-box"><span class="spec-k">Pipeline</span><span class="spec-v">${p.pipeline}</span></div>
+        </div>
+      </div>
+    </div>
+  `).join('');
+
+  list.forEach((_, idx) => {
+    const sl = document.getElementById(`multiSlider_${idx}`);
+    const wr = document.getElementById(`multiWrap_${idx}`);
+    const dv = document.getElementById(`multiDiv_${idx}`);
+    if (!sl || !wr || !dv) return;
+    let down = false;
+    const move = (cx) => {
+      const r = sl.getBoundingClientRect();
+      const pct = Math.max(2, Math.min(98, ((cx - r.left) / r.width) * 100));
+      wr.style.clipPath = `inset(0 ${100 - pct}% 0 0)`;
+      dv.style.left = `${pct}%`;
+    };
+    sl.addEventListener('mousedown', (e) => { down = true; move(e.clientX); });
+    window.addEventListener('mouseup', () => { down = false; });
+    window.addEventListener('mousemove', (e) => { if (down) move(e.clientX); });
+    sl.addEventListener('touchstart', (e) => { down = true; move(e.touches[0].clientX); }, { passive: true });
+    window.addEventListener('touchend', () => { down = false; });
+    window.addEventListener('touchmove', (e) => { if (down) move(e.touches[0].clientX); }, { passive: true });
+  });
+}
+
+function setMultiStage(idx, projId, stage, btnEl) {
+  const proj = APP_DATA.before_after.find((p) => p.id === projId);
+  if (!proj) return;
+  const img = document.getElementById(`multiAfter_${idx}`);
+  const badge = document.getElementById(`multiBadge_${idx}`);
+  btnEl.parentElement.querySelectorAll('.stage-btn').forEach((b) => b.classList.remove('active'));
+  btnEl.classList.add('active');
+  if (stage === 'log') {
+    img.src = proj.beforeImg; img.style.filter = 'none'; badge.textContent = 'LOG FOOTAGE';
+  } else if (stage === 'rec709') {
+    img.src = proj.rec709Img || proj.afterImg;
+    img.style.filter = proj.rec709Img ? 'none' : 'saturate(0.65) contrast(0.88) brightness(1.04)';
+    badge.textContent = 'REC.709';
+  } else if (stage === 'base') {
+    img.src = proj.baseImg || proj.afterImg;
+    img.style.filter = proj.baseImg ? 'none' : 'saturate(0.84) contrast(0.95) brightness(1.01)';
+    badge.textContent = 'BASE GRADE';
+  } else {
+    img.src = proj.afterImg; img.style.filter = 'none'; badge.textContent = 'ADVANCED GRADE';
+  }
+}
+
 async function initApp() {
   try {
     const res = await fetch('portfolio_data.json');
@@ -534,6 +630,7 @@ async function initApp() {
     }
   } catch (_) {}
   renderProjects();
+  renderMultiBeforeAfter();
   renderNodes();
   updateNodeVisual();
   renderAiWork();
