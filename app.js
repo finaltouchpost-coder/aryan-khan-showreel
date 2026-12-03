@@ -97,19 +97,34 @@ const baDivider = document.getElementById('baDivider');
 const beforeImg = document.getElementById('beforeImg');
 const afterImg = document.getElementById('afterImg');
 
+function snapMainSlider(pct) {
+  if (!baBeforeWrap || !baDivider) return;
+  baBeforeWrap.style.clipPath = `inset(0 ${100 - pct}% 0 0)`;
+  baDivider.style.left = `${pct}%`;
+}
+
 function setSliderPosition(clientX) {
   const rect = baSlider.getBoundingClientRect();
   let pct = ((clientX - rect.left) / rect.width) * 100;
-  pct = Math.max(2, Math.min(98, pct));
+  pct = Math.max(0, Math.min(100, pct));
   baBeforeWrap.style.clipPath = `inset(0 ${100 - pct}% 0 0)`;
   baDivider.style.left = `${pct}%`;
 }
 
 let isDragging = false;
 if (baSlider) {
-  baSlider.addEventListener('mousedown', (e) => { isDragging = true; setSliderPosition(e.clientX); });
+  baSlider.addEventListener('mousedown', (e) => {
+    if (e.target.tagName === 'BUTTON') return;
+    e.preventDefault();
+    isDragging = true;
+    setSliderPosition(e.clientX);
+  });
   window.addEventListener('mouseup', () => (isDragging = false));
-  window.addEventListener('mousemove', (e) => { if (isDragging) setSliderPosition(e.clientX); });
+  window.addEventListener('mousemove', (e) => {
+    if (!isDragging) return;
+    e.preventDefault();
+    setSliderPosition(e.clientX);
+  });
   baSlider.addEventListener('touchstart', (e) => { isDragging = true; setSliderPosition(e.touches[0].clientX); }, { passive: true });
   window.addEventListener('touchend', () => (isDragging = false));
   window.addEventListener('touchmove', (e) => { if (isDragging) setSliderPosition(e.touches[0].clientX); }, { passive: true });
@@ -243,16 +258,30 @@ function updateNodeVisual() {
   const hud = document.getElementById('nodeHud');
   if (!img || !hud) return;
   const activeCount = Object.values(nodeStates).filter(Boolean).length;
-  const sat = (nodeStates['node-1'] ? 0.55 : 0.25) + (nodeStates['node-3'] ? 0.25 : 0) + (nodeStates['node-4'] ? 0.2 : 0);
-  const contrast = (nodeStates['node-2'] ? 1.05 : 0.6) + (nodeStates['node-5'] ? 0.08 : 0);
-  const bright = nodeStates['node-2'] ? 1.0 : 1.1;
-  const sepia = nodeStates['node-5'] ? 0.06 : 0;
 
-  img.style.filter = `saturate(${sat.toFixed(2)}) contrast(${contrast.toFixed(2)}) brightness(${bright.toFixed(2)}) sepia(${sepia})`;
+  // If user uploaded 5 real stage images in Breakdown Studio -> Advanced Grading, show the exact active stage image!
+  const advStages = APP_DATA.advanced_scene && APP_DATA.advanced_scene.stages;
+  if (advStages) {
+    let chosen = advStages.raw || advStages.final;
+    if (nodeStates['node-5'] && advStages.final) chosen = advStages.final;
+    else if (nodeStates['node-4'] && advStages.mask) chosen = advStages.mask;
+    else if (nodeStates['node-3'] && advStages.base) chosen = advStages.base;
+    else if (nodeStates['node-2'] && advStages.rec709) chosen = advStages.rec709;
+    if (chosen) {
+      img.src = chosen;
+      img.style.filter = 'none';
+    }
+  } else {
+    const sat = (nodeStates['node-1'] ? 0.55 : 0.25) + (nodeStates['node-3'] ? 0.25 : 0) + (nodeStates['node-4'] ? 0.2 : 0);
+    const contrast = (nodeStates['node-2'] ? 1.05 : 0.6) + (nodeStates['node-5'] ? 0.08 : 0);
+    const bright = nodeStates['node-2'] ? 1.0 : 1.1;
+    const sepia = nodeStates['node-5'] ? 0.06 : 0;
+    img.style.filter = `saturate(${sat.toFixed(2)}) contrast(${contrast.toFixed(2)}) brightness(${bright.toFixed(2)}) sepia(${sepia})`;
+  }
   hud.textContent = activeCount === 5
     ? 'Active: 5 / 5 Nodes (Final DI Look)'
     : activeCount === 0
-      ? 'Active: 0 / 5 Nodes (Raw Log Bypassed)'
+      ? 'Active: 0 / 5 Nodes (RAW Input)'
       : `Active: ${activeCount} / 5 Nodes (Layer Preview)`;
 }
 
