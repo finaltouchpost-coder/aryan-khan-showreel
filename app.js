@@ -503,13 +503,12 @@ function renderSkills() {
   const company = prof.current_company || 'Ultra Media & Entertainment';
   const tenure = prof.current_tenure || '2024 – Present (2+ Years)';
   const totalExp = prof.total_experience || '6+ Years in DI & Post-Production';
-  const companyLink = prof.company_url
-    ? `<a href="${prof.company_url}" target="_blank" rel="noopener noreferrer" style="color:#fff; text-decoration:underline;">${company} ↗</a>`
-    : `<strong>${company}</strong>`;
+  const companyUrl = prof.company_url || 'https://www.ultraindia.com/';
+  const companyLink = `<a href="${companyUrl}" target="_blank" rel="noopener noreferrer" style="color:#fff; text-decoration:underline;"><strong>${company}</strong> ↗</a>`;
 
   const jobBadge = document.getElementById('currentJobBadge');
   if (jobBadge) {
-    jobBadge.innerHTML = `<span class="job-dot"></span><span>Currently at ${companyLink} &bull; ${tenure}</span>`;
+    jobBadge.innerHTML = `<img src="assets/ultra_logo.png" alt="Ultra Media & Entertainment" class="ultra-badge-logo" /><span>Currently Senior DI Colorist at ${companyLink} &bull; ${tenure}</span>`;
   }
   const bioComp = document.getElementById('bioCompany');
   if (bioComp) bioComp.innerHTML = `${companyLink} (${tenure})`;

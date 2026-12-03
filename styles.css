@@ -58,10 +58,12 @@ img { -webkit-user-drag: none; user-select: none; }
 .hero-grid { display: grid; grid-template-columns: 1.05fr 1fr; gap: 44px; align-items: center; }
 .eyebrow { display: inline-flex; align-items: center; gap: 8px; font-size: 0.74rem; font-weight: 600; letter-spacing: 0.12em; color: var(--cyan); margin-bottom: 10px; }
 .current-job-pill {
-  display: inline-flex; align-items: center; gap: 8px; padding: 6px 14px; border-radius: 999px;
+  display: inline-flex; align-items: center; gap: 10px; padding: 7px 14px; border-radius: 999px;
   background: rgba(16, 185, 129, 0.1); border: 1px solid rgba(16, 185, 129, 0.32);
   font-size: 0.8rem; color: #a7f3d0; margin-bottom: 14px;
 }
+.ultra-badge-logo { height: 22px; width: auto; object-fit: contain; border-radius: 3px; }
+.hero-skills-block { margin-bottom: 20px; }
 .current-job-pill strong { color: #fff; }
 .job-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--green); box-shadow: 0 0 8px var(--green); }
 .exp-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; margin-bottom: 18px; }
@@ -368,9 +370,5 @@ img { -webkit-user-drag: none; user-select: none; }
 }
 .demo-toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
 
-@media (max-width: 960px) {
-  .hero-grid, .about-grid, .project-grid, .imdb-grid, .upcoming-grid, .ai-grid { grid-template-columns: 1fr; }
-  .node-chain { grid-template-columns: 1fr; }
-  .upcoming-card { grid-template-columns: 1fr; }
-  .nav-links { display: none; }
-}
+/* Desktop layout preserved across all devices (width=1280 viewport) */
+body { min-width: 1200px; }
