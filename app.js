@@ -529,8 +529,23 @@ function renderSkills() {
   const chips = document.getElementById('skillsChips');
   if (!chips) return;
   const prof = APP_DATA.profile || {};
-  const skills = prof.skills || FALLBACK_DATA.profile.skills;
-  chips.innerHTML = skills.map((s) => `<span class="skill-pill">${s}</span>`).join('');
+  const skills = prof.skills || [
+    'DaVinci Resolve Studio (Mastering & Masking)',
+    'ACES / ACEScct Pipeline',
+    'DaVinci Wide Gamut (DWG)',
+    'AI Visuals & Neural DI'
+  ];
+  chips.innerHTML = skills.map((s) => `<span class="skill-pill" style="border-color:rgba(245,158,11,0.35); color:#fde68a;">${s}</span>`).join('');
+
+  const otherChips = document.getElementById('otherSkillsChips');
+  if (otherChips) {
+    const others = prof.other_skills || [
+      'Final Cut Pro X (FCP 10)',
+      'Final Cut Pro 7 (FCP 7)',
+      'Adobe Premiere Pro'
+    ];
+    otherChips.innerHTML = others.map((s) => `<span class="skill-pill">${s}</span>`).join('');
+  }
 
   const company = prof.current_company || 'Ultra Media & Entertainment';
   const tenure = prof.current_tenure || '2024 – Present (2+ Years)';

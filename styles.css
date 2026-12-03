@@ -312,9 +312,8 @@ img { -webkit-user-drag: none; user-select: none; }
 .exp-mini-val { font-size: 0.78rem; font-weight: 600; color: var(--text-primary); }
 .company-sub-link { display: inline-block; margin-left: 6px; font-size: 0.72rem; color: var(--cyan); text-decoration: none; }
 .company-sub-link:hover { text-decoration: underline; }
-.compact-hero-grid { grid-template-columns: 1.15fr 0.85fr; gap: 18px; align-items: stretch; }
-.compact-studio-card { padding: 18px 20px; display: flex; flex-direction: column; justify-content: center; }
-.compact-studio-card h3 { font-size: 1rem; margin-bottom: 10px; }
+.showreel-center-wrap { max-width: 980px; margin: 0 auto; }
+.showreel-center-wrap .showreel-frame { max-height: 480px; }
 .skill-pill { padding: 4px 10px; font-size: 0.72rem; }
 .comparison-section, .advanced-section, .ai-section, .upcoming-section, .imdb-section { padding: 24px 0; }
 .section-head { margin-bottom: 16px; }

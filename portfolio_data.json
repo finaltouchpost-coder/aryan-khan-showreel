@@ -16,16 +16,31 @@
       "Bhagubai (2026)"
     ],
     "skills": [
-      "DaVinci Resolve Studio",
+      "DaVinci Resolve Studio (Mastering & Masking)",
+      "ACES / ACEScct Pipeline",
+      "DaVinci Wide Gamut (DWG)",
+      "AI Visuals & Neural DI"
+    ],
+    "other_skills": [
       "Final Cut Pro X (FCP 10)",
       "Final Cut Pro 7 (FCP 7)",
-      "Adobe Premiere Pro",
-      "ACES / ACEScct",
-      "DaVinci Wide Gamut (DWG)",
-      "AI Visual Design & DI"
+      "Adobe Premiere Pro"
     ]
   },
   "before_after": [
+    {
+      "id": "split-project",
+      "category": "tvc",
+      "categoryLabel": "TVC / ADS",
+      "title": "Split Project",
+      "desc": "DI Color Grade (Saved in READY_TO_EXPORT)",
+      "camera": "DI Color Showcase",
+      "pipeline": "ACEScct • DaVinci Resolve",
+      "deliverable": "4K Master",
+      "mainPage": true,
+      "beforeImg": "assets/split-project_before.png",
+      "afterImg": "assets/split-project_after.png"
+    },
     {
       "id": "bajaj-tvc",
       "category": "tvc",
