@@ -58,11 +58,25 @@
       "categoryLabel": "WEB SERIES & FILMS",
       "title": "Mumbai Noir — Thriller Series (Demo)",
       "desc": "Moody rain-soaked night look balancing warm tungsten practicals against deep teal shadows and 35mm grain.",
-      "camera": "Sony VENICE 2 • S-Gamut3.Cine",
+      "camera": "Sony VENICE 2 • S-Gamut3.Cine / S-Log3",
       "pipeline": "ACEScct • 35mm Print Emulation",
       "deliverable": "HDR10 & Rec.709 • OTT",
+      "mainPage": true,
       "beforeImg": "assets/film_before.png",
       "afterImg": "assets/film_after.png"
+    },
+    {
+      "id": "featured-tvc-4",
+      "category": "tvc",
+      "categoryLabel": "TVC / ADS",
+      "title": "Monsoon Drive — Commercial (Demo)",
+      "desc": "Color-managed DaVinci Wide Gamut commercial grade preserving highlight roll-off and rich street reflections.",
+      "camera": "RED V-Raptor • IPP2 / Log3G10",
+      "pipeline": "DaVinci WG/Intermediate • Rec.709 Gamma 2.4",
+      "deliverable": "Rec.709 • 4K Master",
+      "mainPage": true,
+      "beforeImg": "assets/tvc_before.png",
+      "afterImg": "assets/tvc_after.png"
     }
   ],
   "advanced_nodes": [

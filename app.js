@@ -238,7 +238,7 @@ function renderProjects() {
   `).join('');
 }
 
-document.getElementById('categoryTabs').addEventListener('click', (e) => {
+document.getElementById('categoryTabs')?.addEventListener('click', (e) => {
   const btn = e.target.closest('.tab-btn');
   if (!btn) return;
   document.querySelectorAll('.tab-btn').forEach((b) => b.classList.remove('active'));
