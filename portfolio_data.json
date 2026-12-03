@@ -29,6 +29,22 @@
   },
   "before_after": [
     {
+      "id": "test-i",
+      "category": "tvc",
+      "categoryLabel": "TVC / ADS",
+      "title": "test i",
+      "desc": "Color graded in DaVinci Resolve Studio.",
+      "camera": "ARRI Alexa Mini LF • LogC4",
+      "pipeline": "DaVinci WG/Intermediate • Rec.709 Gamma 2.4",
+      "deliverable": "Rec.709 • 4K Master",
+      "mainPage": true,
+      "beforeImg": "assets/test-i_before.png",
+      "rec709Img": "assets/test-i_rec709.png",
+      "baseImg": "",
+      "afterImg": "assets/test-i_rec709.png",
+      "videoUrl": ""
+    },
+    {
       "id": "bajaj-tvc",
       "category": "tvc",
       "categoryLabel": "TVC / ADS",
@@ -497,5 +513,6 @@
       "cast": "Namashi Chakraborthy, Mithun Chakraborty, Dipika Singh",
       "poster": "assets/imdb_posters/haunting-love-story.jpg"
     }
-  ]
+  ],
+  "updated_at": "2026-12-03T14:06:26.656811+00:00"
 }
