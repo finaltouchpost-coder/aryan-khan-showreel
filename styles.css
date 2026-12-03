@@ -321,25 +321,29 @@ img { -webkit-user-drag: none; user-select: none; }
 .section-head h2 { font-size: 1.5rem; }
 .ba-slider { max-height: 460px; }
 
-/* Compact 8-Column IMDb Poster Grid & Half-Size Upcoming Mini-Posters */
-.imdb-grid { display: grid; grid-template-columns: repeat(8, 1fr); gap: 12px; }
-.imdb-upcoming-posters { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-bottom: 16px; }
+/* Compact 8-Column IMDb Poster Grid & 75%-Width Upcoming Mini-Posters */
+.imdb-grid { display: grid; grid-template-columns: repeat(8, 1fr); gap: 10px; align-items: start; }
+.imdb-upcoming-posters {
+  display: grid; grid-template-columns: repeat(4, minmax(180px, 245px)); gap: 10px;
+  max-width: 76%; margin-bottom: 14px;
+}
 .imdb-upcoming-posters .imdb-card {
-  flex-direction: row; align-items: stretch; height: 96px;
+  flex-direction: row; align-items: stretch; height: 104px;
 }
 .imdb-upcoming-posters .imdb-poster {
-  width: 64px; min-width: 64px; height: 96px; aspect-ratio: auto;
+  width: 74px; min-width: 74px; height: 104px; aspect-ratio: auto;
 }
 .imdb-upcoming-posters .imdb-body {
-  padding: 8px 10px; display: flex; flex-direction: column; justify-content: center; overflow: hidden;
+  padding: 6px 9px; display: flex; flex-direction: column; justify-content: center; overflow: hidden;
 }
-.imdb-upcoming-posters .imdb-card h4 { font-size: 0.78rem; margin: 2px 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.imdb-upcoming-posters .imdb-cast { font-size: 0.64rem; margin-top: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.imdb-body { padding: 8px 10px 10px; }
-.imdb-body h4 { font-size: 0.78rem; margin: 3px 0 2px; }
-.imdb-body p { font-size: 0.68rem; }
-.imdb-year { font-size: 0.6rem; }
-.imdb-cast { font-size: 0.62rem; margin-top: 3px; }
+.imdb-upcoming-posters .imdb-card h4 { font-size: 0.74rem; margin: 2px 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.imdb-upcoming-posters .imdb-year { font-size: 0.56rem; }
+.imdb-upcoming-posters .imdb-cast { font-size: 0.62rem; margin-top: 2px; line-height: 1.25; }
+.imdb-body { padding: 7px 9px 9px; }
+.imdb-body h4 { font-size: 0.84rem; margin: 2px 0; line-height: 1.25; }
+.imdb-body p { font-size: 0.66rem; }
+.imdb-year { font-size: 0.58rem; }
+.imdb-cast { font-size: 0.69rem; color: #cbd5e1; margin-top: 4px; line-height: 1.3; }
 
 /* Multi-Slider Dedicated Before/After Grid */
 .multi-ba-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 22px; }
@@ -352,7 +356,7 @@ img { -webkit-user-drag: none; user-select: none; }
   background: linear-gradient(165deg, #13161f, #0b0d12);
   border: 1px solid var(--border); border-radius: var(--radius);
   overflow: hidden; transition: transform 0.2s, border-color 0.2s, opacity 0.2s;
-  display: flex; flex-direction: column; justify-content: space-between;
+  display: flex; flex-direction: column; justify-content: flex-start;
   text-decoration: none; color: inherit; cursor: pointer;
 }
 .imdb-card:hover { transform: translateY(-3px); border-color: var(--amber); }
