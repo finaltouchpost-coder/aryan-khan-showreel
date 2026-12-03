@@ -29,19 +29,6 @@
   },
   "before_after": [
     {
-      "id": "split-project",
-      "category": "tvc",
-      "categoryLabel": "TVC / ADS",
-      "title": "Split Project",
-      "desc": "DI Color Grade (Saved in READY_TO_EXPORT)",
-      "camera": "DI Color Showcase",
-      "pipeline": "ACEScct • DaVinci Resolve",
-      "deliverable": "4K Master",
-      "mainPage": true,
-      "beforeImg": "assets/split-project_before.png",
-      "afterImg": "assets/split-project_after.png"
-    },
-    {
       "id": "bajaj-tvc",
       "category": "tvc",
       "categoryLabel": "TVC / ADS",
