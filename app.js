@@ -525,6 +525,116 @@ function renderImdbCredits() {
   }).join('');
 }
 
+function getSoftwareIconSvg(label) {
+  const t = String(label || '').toLowerCase();
+  if (t.includes('davinci') && t.includes('resolve')) {
+    // DaVinci Resolve RGB Color Wheel Icon
+    return `<svg class="skill-icon" viewBox="0 0 24 24"><circle cx="12" cy="7" r="4.2" fill="#ef4444"/><circle cx="7.6" cy="15" r="4.2" fill="#22c55e"/><circle cx="16.4" cy="15" r="4.2" fill="#3b82f6"/></svg>`;
+  }
+  if (t.includes('aces')) {
+    return `<svg class="skill-icon" viewBox="0 0 24 24"><rect x="2" y="2" width="20" height="20" rx="5" fill="#f59e0b"/><text x="12" y="15.5" text-anchor="middle" font-size="8.5" font-weight="800" fill="#000">AC</text></svg>`;
+  }
+  if (t.includes('wide gamut') || t.includes('dwg')) {
+    return `<svg class="skill-icon" viewBox="0 0 24 24"><polygon points="12,3 22,20 2,20" fill="none" stroke="#22d3ee" stroke-width="2.2"/><circle cx="12" cy="14" r="2.5" fill="#f59e0b"/></svg>`;
+  }
+  if (t.includes('ai')) {
+    return `<svg class="skill-icon" viewBox="0 0 24 24"><path d="M12 2l2.4 7.2L22 12l-7.6 2.8L12 22l-2.4-7.2L2 12l7.6-2.8z" fill="#22d3ee"/></svg>`;
+  }
+  if (t.includes('premiere')) {
+    return `<svg class="skill-icon" viewBox="0 0 24 24"><rect x="2" y="2" width="20" height="20" rx="4" fill="#1e1b4b" stroke="#a78bfa" stroke-width="1.5"/><text x="12" y="16" text-anchor="middle" font-size="10.5" font-weight="800" fill="#c4b5fd">Pr</text></svg>`;
+  }
+  if (t.includes('final cut') || t.includes('fcp')) {
+    return `<svg class="skill-icon" viewBox="0 0 24 24"><rect x="2" y="4" width="20" height="16" rx="3" fill="#1f2937" stroke="#f59e0b" stroke-width="1.5"/><path d="M3 8h18M7 4l3 4M14 4l3 4" stroke="#f59e0b" stroke-width="1.5"/></svg>`;
+  }
+  return `<svg class="skill-icon" viewBox="0 0 24 24"><circle cx="12" cy="12" r="5" fill="#9ca3af"/></svg>`;
+}
+
+const IS_EDIT_MODE = new URLSearchParams(window.location.search).get('edit') === '1';
+
+function enableInlineEditing() {
+  if (!IS_EDIT_MODE) return;
+  if (!document.getElementById('editModeBanner')) {
+    const bar = document.createElement('div');
+    bar.id = 'editModeBanner';
+    bar.className = 'edit-mode-bar';
+    bar.innerHTML = 'FOR EDIT MODE — Double-click any text, title, bio, company, experience, or skill pill to edit &amp; auto-save.';
+    document.body.prepend(bar);
+  }
+
+  const bindEditable = (el, onSave) => {
+    if (!el || el.dataset.boundEdit) return;
+    el.dataset.boundEdit = '1';
+    el.classList.add('inline-editable');
+    el.title = 'Double-click to edit';
+    el.addEventListener('dblclick', (e) => {
+      e.preventDefault();
+      e.stopPropagation();
+      el.contentEditable = 'true';
+      el.classList.add('inline-editing');
+      el.focus();
+    });
+    const commit = async () => {
+      if (el.contentEditable !== 'true') return;
+      el.contentEditable = 'false';
+      el.classList.remove('inline-editing');
+      await onSave(el.textContent.trim());
+    };
+    el.addEventListener('blur', commit);
+    el.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter' && !e.shiftKey) {
+        e.preventDefault();
+        el.blur();
+      }
+    });
+  };
+
+  bindEditable(document.querySelector('.compact-h1'), async (val) => {
+    await saveInlinePatch({ hero_title: val });
+  });
+  bindEditable(document.getElementById('bioText'), async (val) => {
+    await saveInlinePatch({ bio: val });
+  });
+  bindEditable(document.getElementById('bioTotalExp'), async (val) => {
+    await saveInlinePatch({ total_experience: val });
+  });
+  document.querySelectorAll('#skillsChips .skill-pill').forEach((pill, idx) => {
+    const span = pill.querySelector('.skill-label') || pill;
+    bindEditable(span, async (val) => {
+      const skills = [...(APP_DATA.profile?.skills || [])];
+      if (val) skills[idx] = val;
+      else skills.splice(idx, 1);
+      await saveInlinePatch({ skills });
+    });
+  });
+  document.querySelectorAll('#otherSkillsChips .skill-pill').forEach((pill, idx) => {
+    const span = pill.querySelector('.skill-label') || pill;
+    bindEditable(span, async (val) => {
+      const other_skills = [...(APP_DATA.profile?.other_skills || [])];
+      if (val) other_skills[idx] = val;
+      else other_skills.splice(idx, 1);
+      await saveInlinePatch({ other_skills });
+    });
+  });
+}
+
+async function saveInlinePatch(profilePatch) {
+  try {
+    const res = await fetch('/api/profile/save', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(profilePatch),
+    });
+    const out = await res.json();
+    if (out.ok) {
+      APP_DATA.profile = out.profile;
+      showDemoToast('Saved! (FOR EDIT)');
+      renderSkills();
+    }
+  } catch (err) {
+    showDemoToast('Save error: ' + err);
+  }
+}
+
 function renderSkills() {
   const chips = document.getElementById('skillsChips');
   if (!chips) return;
@@ -535,7 +645,7 @@ function renderSkills() {
     'DaVinci Wide Gamut (DWG)',
     'AI Visuals & Neural DI'
   ];
-  chips.innerHTML = skills.map((s) => `<span class="skill-pill" style="border-color:rgba(245,158,11,0.35); color:#fde68a;">${s}</span>`).join('');
+  chips.innerHTML = skills.map((s) => `<span class="skill-pill" style="border-color:rgba(245,158,11,0.45); color:#fde68a;">${getSoftwareIconSvg(s)}<span class="skill-label">${s}</span></span>`).join('');
 
   const otherChips = document.getElementById('otherSkillsChips');
   if (otherChips) {
@@ -544,7 +654,7 @@ function renderSkills() {
       'Final Cut Pro 7 (FCP 7)',
       'Adobe Premiere Pro'
     ];
-    otherChips.innerHTML = others.map((s) => `<span class="skill-pill">${s}</span>`).join('');
+    otherChips.innerHTML = others.map((s) => `<span class="skill-pill">${getSoftwareIconSvg(s)}<span class="skill-label">${s}</span></span>`).join('');
   }
 
   const company = prof.current_company || 'Ultra Media & Entertainment';
@@ -561,6 +671,12 @@ function renderSkills() {
   if (bioComp) bioComp.innerHTML = `${companyLink} (${tenure})`;
   const bioTot = document.getElementById('bioTotalExp');
   if (bioTot) bioTot.textContent = totalExp;
+  const bioEl = document.getElementById('bioText');
+  if (bioEl && prof.bio) bioEl.textContent = prof.bio;
+  const h1El = document.querySelector('.compact-h1');
+  if (h1El && prof.hero_title) h1El.textContent = prof.hero_title;
+
+  enableInlineEditing();
 }
 
 let toastTimer;
