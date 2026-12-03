@@ -1,0 +1,546 @@
+const FALLBACK_DATA = {
+  profile: {
+    skills: [
+      'DaVinci Resolve Studio',
+      'Final Cut Pro X (FCP 10)',
+      'Final Cut Pro 7 (FCP 7)',
+      'Adobe Premiere Pro',
+      'ACES / ACEScct',
+      'DaVinci Wide Gamut (DWG)',
+      'AI Visual Design & DI'
+    ]
+  },
+  before_after: [
+    {
+      id: 'bajaj-tvc',
+      category: 'tvc',
+      categoryLabel: 'TVC / ADS',
+      title: 'Mumbai Dusk — Commercial TVC (Demo)',
+      desc: 'Teal & amber commercial grade on a rain-slicked Indian boulevard with controlled speculars and crisp subject separation.',
+      camera: 'ARRI Alexa Mini LF • LogC4',
+      pipeline: 'ACEScct • DaVinci Resolve',
+      deliverable: 'Rec.709 • 4K Master',
+      beforeImg: 'assets/tvc_before.png',
+      afterImg: 'assets/tvc_after.png'
+    },
+    {
+      id: 'neon-song',
+      category: 'songs',
+      categoryLabel: 'SONGS / MUSIC VIDEOS',
+      title: 'Indie Stage — Music Video (Demo)',
+      desc: 'Vibrant magenta and cyan volumetric stage lighting with rich shadow roll-off and natural Indian skin tones.',
+      camera: 'RED V-Raptor 8K • IPP2',
+      pipeline: 'DaVinci Wide Gamut',
+      deliverable: 'Rec.709 / P3 • 4K',
+      beforeImg: 'assets/song_before.png',
+      afterImg: 'assets/song_after.png'
+    },
+    {
+      id: 'shadow-film',
+      category: 'films',
+      categoryLabel: 'WEB SERIES & FILMS',
+      title: 'Mumbai Noir — Thriller Series (Demo)',
+      desc: 'Moody rain-soaked night look balancing warm tungsten practicals against deep teal shadows and 35mm grain.',
+      camera: 'Sony VENICE 2 • S-Gamut3.Cine',
+      pipeline: 'ACEScct • 35mm Print Emulation',
+      deliverable: 'HDR10 & Rec.709 • OTT',
+      beforeImg: 'assets/film_before.png',
+      afterImg: 'assets/film_after.png'
+    }
+  ],
+  advanced_nodes: [
+    { id: 'node-1', num: '01', name: 'CST / ACEScct Input', layer: 'Layer 1 • Color Space', desc: 'Transforms camera LogC4 / S-Gamut3.Cine into DaVinci Wide Gamut / ACEScct working space.' },
+    { id: 'node-2', num: '02', name: 'Primary Exposure & Contrast', layer: 'Layer 2 • Balance', desc: 'Sets theatrical toe/shoulder roll-off, neutralizes black levels, and balances highlight headroom.' },
+    { id: 'node-3', num: '03', name: 'Skin Qualifier + Mask', layer: 'Layer 3 • Isolation', desc: '3D Keyer + soft tracked Power Window isolating Indian skin tones for natural warmth.' },
+    { id: 'node-4', num: '04', name: 'Power Window Relight', layer: 'Layer 4 • Depth', desc: 'Directional gradient vignette & teal-cyan shadow separation to guide viewer attention.' },
+    { id: 'node-5', num: '05', name: 'Halation & 35mm Grain', layer: 'Layer 5 • Finishing', desc: 'Subtle filmic halation on practical highlights + 2383 print curve & fine 35mm grain.' }
+  ],
+  ai_work: [
+    { tag: 'AI VISUAL DESIGN', title: 'AI Concept Art & Look-Dev', desc: 'Designing cinematic mood-boards, key art, and generative visual sequences integrated seamlessly into live-action films and commercials.' },
+    { tag: 'AI-ASSISTED DI', title: 'Neural Masking, Relight & Cleanup', desc: 'Using AI Magic Mask, Depth Map relighting, SuperScale 4K/8K upscaling, and temporal noise reduction inside DaVinci Resolve Studio.' },
+    { tag: 'AK STUDIO AI PIPELINE', title: 'Automated DI & Finishing Tools', desc: 'Building custom AI-powered studio workflows for RAW/Video conversion, watermark cleanup, and rapid look-matching across cameras.' }
+  ],
+  upcoming: [
+    {
+      title: 'Upcoming Feature / Web Series (Slot 1)',
+      format: 'Feature Film • DI & AI in Progress',
+      status: 'Director Approved Teaser',
+      note: 'Poster & approved BTS grabs will auto-sync from Drive folder: 03_UPCOMING_PROJECTS',
+      poster: 'assets/film_after.png'
+    },
+    {
+      title: 'Upcoming Brand TVC Campaign (Slot 2)',
+      format: 'Commercial TVC • Finishing',
+      status: 'In DI Suite',
+      note: 'Ready to publish after client/agency sign-off via Mac or OnePlus 12 Manager.',
+      poster: 'assets/tvc_after.png'
+    }
+  ],
+  imdb_credits: [
+    { id: 'gangubai', title: 'Gangubai Kathiawadi', year: 'Feature Film', type: 'Theatrical Feature', role: 'DI Team / Color Pipeline', poster: 'assets/film_after.png', visible: true },
+    { id: 'night-manager', title: 'The Night Manager', year: 'Web Series', type: 'OTT Series', role: 'DI Colorist / Finishing', poster: 'assets/tvc_after.png', visible: true },
+    { id: 'khotachiwadi', title: 'Khotachiwadi', year: 'Film Project', type: 'Cinema / Feature', role: 'DI Colorist', poster: 'assets/song_after.png', visible: true },
+    { id: 'montage', title: 'Montage', year: 'Film Project', type: 'Feature / Short', role: 'DI Colorist & AI Design', poster: 'assets/film_after.png', visible: true }
+  ]
+};
+
+let APP_DATA = FALLBACK_DATA;
+let activeProjectId = FALLBACK_DATA.before_after[0].id;
+let activeFilter = 'all';
+let nodeStates = { 'node-1': true, 'node-2': true, 'node-3': true, 'node-4': true, 'node-5': true };
+let maskVisible = false;
+let imdbManageMode = false;
+
+const baSlider = document.getElementById('baSlider');
+const baBeforeWrap = document.getElementById('baBeforeWrap');
+const baDivider = document.getElementById('baDivider');
+const beforeImg = document.getElementById('beforeImg');
+const afterImg = document.getElementById('afterImg');
+
+function setSliderPosition(clientX) {
+  const rect = baSlider.getBoundingClientRect();
+  let pct = ((clientX - rect.left) / rect.width) * 100;
+  pct = Math.max(2, Math.min(98, pct));
+  baBeforeWrap.style.clipPath = `inset(0 ${100 - pct}% 0 0)`;
+  baDivider.style.left = `${pct}%`;
+}
+
+let isDragging = false;
+baSlider.addEventListener('mousedown', (e) => { isDragging = true; setSliderPosition(e.clientX); });
+window.addEventListener('mouseup', () => (isDragging = false));
+window.addEventListener('mousemove', (e) => { if (isDragging) setSliderPosition(e.clientX); });
+baSlider.addEventListener('touchstart', (e) => { isDragging = true; setSliderPosition(e.touches[0].clientX); }, { passive: true });
+window.addEventListener('touchend', () => (isDragging = false));
+window.addEventListener('touchmove', (e) => { if (isDragging) setSliderPosition(e.touches[0].clientX); }, { passive: true });
+
+let activeStage = 'advanced';
+let activeMediaMode = 'stills';
+
+document.getElementById('mediaModeBar')?.addEventListener('click', (e) => {
+  const btn = e.target.closest('.mode-btn');
+  if (!btn) return;
+  activeMediaMode = btn.dataset.mode;
+  document.querySelectorAll('.mode-btn').forEach((b) => b.classList.toggle('active', b.dataset.mode === activeMediaMode));
+  const stillsEl = document.getElementById('stillsStage');
+  const videoEl = document.getElementById('videoStage');
+  if (stillsEl) stillsEl.style.display = activeMediaMode === 'stills' ? 'block' : 'none';
+  if (videoEl) videoEl.style.display = activeMediaMode === 'video' ? 'block' : 'none';
+  updateVideoPlayer();
+});
+
+function updateVideoPlayer() {
+  const player = document.getElementById('baVideoPlayer');
+  const empty = document.getElementById('baVideoEmpty');
+  if (!player || !empty) return;
+  const proj = APP_DATA.before_after.find((p) => p.id === activeProjectId);
+  if (proj && proj.videoUrl) {
+    if (player.getAttribute('src') !== proj.videoUrl) player.src = proj.videoUrl;
+    player.style.display = 'block';
+    empty.style.display = 'none';
+  } else {
+    player.pause();
+    player.style.display = 'none';
+    empty.style.display = 'block';
+  }
+}
+
+function setGradingStage(stage) {
+  activeStage = stage;
+  document.querySelectorAll('.stage-btn').forEach((b) => {
+    b.classList.toggle('active', b.dataset.stage === stage);
+  });
+  const proj = APP_DATA.before_after.find((p) => p.id === activeProjectId);
+  if (!proj) return;
+
+  const badge = document.getElementById('stageRightBadge');
+  if (stage === 'log') {
+    afterImg.src = proj.beforeImg;
+    afterImg.style.filter = 'none';
+    if (badge) badge.textContent = 'STAGE 1 • LOG FOOTAGE';
+  } else if (stage === 'rec709') {
+    afterImg.src = proj.rec709Img || proj.afterImg;
+    afterImg.style.filter = proj.rec709Img ? 'none' : 'saturate(0.65) contrast(0.88) brightness(1.04)';
+    if (badge) badge.textContent = 'STAGE 2 • REC.709';
+  } else if (stage === 'base') {
+    afterImg.src = proj.baseImg || proj.afterImg;
+    afterImg.style.filter = proj.baseImg ? 'none' : 'saturate(0.84) contrast(0.95) brightness(1.01)';
+    if (badge) badge.textContent = 'STAGE 3 • BASE GRADE';
+  } else {
+    afterImg.src = proj.afterImg;
+    afterImg.style.filter = 'none';
+    if (badge) badge.textContent = 'STAGE 4 • ADVANCED GRADE';
+  }
+}
+
+document.getElementById('stageSelectorBar')?.addEventListener('click', (e) => {
+  const btn = e.target.closest('.stage-btn');
+  if (!btn) return;
+  setGradingStage(btn.dataset.stage);
+});
+
+function selectProject(id) {
+  const proj = APP_DATA.before_after.find((p) => p.id === id);
+  if (!proj) return;
+  activeProjectId = id;
+  beforeImg.src = proj.beforeImg;
+  setGradingStage(activeStage);
+  updateVideoPlayer();
+  document.getElementById('activeCategoryLabel').textContent = proj.categoryLabel;
+  document.getElementById('activeTitle').textContent = proj.title;
+  document.getElementById('activeDesc').textContent = proj.desc;
+  document.getElementById('activeCamera').textContent = proj.camera;
+  document.getElementById('activePipeline').textContent = proj.pipeline;
+  document.getElementById('activeDeliverable').textContent = proj.deliverable;
+  baBeforeWrap.style.clipPath = 'inset(0 50% 0 0)';
+  baDivider.style.left = '50%';
+  renderProjects();
+}
+
+function renderProjects() {
+  const grid = document.getElementById('projects');
+  if (!grid) return;
+  const isFullPage = Boolean(document.body.dataset.fullBeforeAfter);
+  const baseList = isFullPage
+    ? APP_DATA.before_after
+    : APP_DATA.before_after.filter((p) => p.mainPage !== false);
+  const filtered = activeFilter === 'all'
+    ? baseList
+    : baseList.filter((p) => p.category === activeFilter);
+
+  grid.innerHTML = filtered.map((p) => `
+    <div class="project-card ${p.id === activeProjectId ? 'active' : ''}" onclick="selectProject('${p.id}')">
+      <div class="project-thumb-wrap">
+        <img src="${p.afterImg}" alt="${p.title}" draggable="false" />
+      </div>
+      <div class="project-card-body">
+        <span class="cat">${p.categoryLabel}</span>
+        <h4>${p.title}</h4>
+        <p>${p.camera}</p>
+      </div>
+    </div>
+  `).join('');
+}
+
+document.getElementById('categoryTabs').addEventListener('click', (e) => {
+  const btn = e.target.closest('.tab-btn');
+  if (!btn) return;
+  document.querySelectorAll('.tab-btn').forEach((b) => b.classList.remove('active'));
+  btn.classList.add('active');
+  activeFilter = btn.dataset.category;
+  const firstMatch = activeFilter === 'all'
+    ? APP_DATA.before_after[0]
+    : APP_DATA.before_after.find((p) => p.category === activeFilter);
+  if (firstMatch) selectProject(firstMatch.id);
+  else renderProjects();
+});
+
+/* Advanced Grading Node Tree */
+function updateNodeVisual() {
+  const img = document.getElementById('nodePreviewImg');
+  const hud = document.getElementById('nodeHud');
+  if (!img || !hud) return;
+  const activeCount = Object.values(nodeStates).filter(Boolean).length;
+  const sat = (nodeStates['node-1'] ? 0.55 : 0.25) + (nodeStates['node-3'] ? 0.25 : 0) + (nodeStates['node-4'] ? 0.2 : 0);
+  const contrast = (nodeStates['node-2'] ? 1.05 : 0.6) + (nodeStates['node-5'] ? 0.08 : 0);
+  const bright = nodeStates['node-2'] ? 1.0 : 1.1;
+  const sepia = nodeStates['node-5'] ? 0.06 : 0;
+
+  img.style.filter = `saturate(${sat.toFixed(2)}) contrast(${contrast.toFixed(2)}) brightness(${bright.toFixed(2)}) sepia(${sepia})`;
+  hud.textContent = activeCount === 5
+    ? 'Active: 5 / 5 Nodes (Final DI Look)'
+    : activeCount === 0
+      ? 'Active: 0 / 5 Nodes (Raw Log Bypassed)'
+      : `Active: ${activeCount} / 5 Nodes (Layer Preview)`;
+}
+
+function toggleNode(id) {
+  nodeStates[id] = !nodeStates[id];
+  const node = APP_DATA.advanced_nodes.find((n) => n.id === id);
+  if (node) {
+    document.getElementById('activeNodeExplain').textContent =
+      `${node.num} ${node.name} [${nodeStates[id] ? 'ON' : 'BYPASSED'}]: ${node.desc}`;
+  }
+  renderNodes();
+  updateNodeVisual();
+}
+
+function setAllNodes(state) {
+  APP_DATA.advanced_nodes.forEach((n) => { nodeStates[n.id] = state; });
+  document.getElementById('activeNodeExplain').textContent = state
+    ? 'All 5 grading layers active — click a node below to inspect individual layers.'
+    : 'All nodes bypassed — showing flat camera Log input.';
+  renderNodes();
+  updateNodeVisual();
+}
+
+function toggleMaskOverlay() {
+  maskVisible = !maskVisible;
+  document.getElementById('maskOverlay').classList.toggle('visible', maskVisible);
+  document.getElementById('toggleMaskBtn').textContent = maskVisible ? 'Hide Power Window Mask' : 'Show Power Window Mask';
+}
+
+function renderNodes() {
+  const chain = document.getElementById('nodeChain');
+  if (!chain) return;
+  chain.innerHTML = APP_DATA.advanced_nodes.map((n) => {
+    const isOn = nodeStates[n.id];
+    return `
+      <div class="node-box ${isOn ? 'active' : 'bypassed'}" onclick="toggleNode('${n.id}')">
+        <div class="node-box-top">
+          <span class="node-num">NODE ${n.num}</span>
+          <span class="node-status">${isOn ? 'ON' : 'OFF'}</span>
+        </div>
+        <h5>${n.name}</h5>
+        <p>${n.desc}</p>
+      </div>
+    `;
+  }).join('');
+}
+
+function buildYouTubeTimestampUrl(baseUrl, startSec) {
+  if (!baseUrl) return 'https://www.youtube.com/';
+  const sec = Math.max(0, parseInt(startSec, 10) || 0);
+  if (!sec) return baseUrl;
+  const sep = baseUrl.includes('?') ? '&' : '?';
+  return `${baseUrl}${sep}t=${sec}s`;
+}
+
+function formatSec(sec) {
+  const s = Math.max(0, parseInt(sec, 10) || 0);
+  const m = Math.floor(s / 60);
+  const r = s % 60;
+  return `${String(m).padStart(2, '0')}:${String(r).padStart(2, '0')}`;
+}
+
+function renderAiWork() {
+  const grid = document.getElementById('aiGrid');
+  if (!grid) return;
+  const shots = APP_DATA.ai_shots || [];
+  const capabilities = APP_DATA.ai_work || FALLBACK_DATA.ai_work;
+
+  const shotCards = shots.map((item) => {
+    const ytHref = buildYouTubeTimestampUrl(item.youtube_url, item.start_seconds);
+    const timeLabel = item.start_seconds ? `Starts at ${formatSec(item.start_seconds)}` : 'Watch on YouTube';
+    return `
+      <div class="ai-card ai-shot-card">
+        ${item.poster ? `<div class="ai-shot-thumb"><img src="${item.poster}" alt="${item.film}" draggable="false" /></div>` : ''}
+        <div class="ai-shot-body">
+          <span class="ai-tag">${item.shots || 'AI SHOTS & DI'}</span>
+          <h4>${item.film}</h4>
+          <p>${item.desc}</p>
+          <a href="${ytHref}" target="_blank" rel="noopener noreferrer" class="btn btn-primary btn-sm" style="margin-top:12px;">
+            Watch Exact Scene on YouTube (${timeLabel}) ↗
+          </a>
+        </div>
+      </div>
+    `;
+  }).join('');
+
+  const capCards = capabilities.map((item) => `
+    <div class="ai-card">
+      <span class="ai-tag">${item.tag}</span>
+      <h4>${item.title}</h4>
+      <p>${item.desc}</p>
+    </div>
+  `).join('');
+
+  grid.innerHTML = shotCards + capCards;
+}
+
+function renderUpcoming() {
+  const grid = document.getElementById('upcomingGrid');
+  if (!grid) return;
+  grid.innerHTML = APP_DATA.upcoming.map((u) => `
+    <div class="upcoming-card ${u.poster ? '' : 'no-poster'}">
+      ${u.poster ? `<img src="${u.poster}" alt="${u.title}" draggable="false" />` : ''}
+      <div class="upcoming-body">
+        <span class="status-pill">${u.status}</span>
+        <h4>${u.title}</h4>
+        <span class="meta">${u.format}</span>
+        <p>${u.note}</p>
+      </div>
+    </div>
+  `).join('');
+}
+
+let activeImdbFilter = 'all';
+
+document.getElementById('imdbFilterTabs')?.addEventListener('click', (e) => {
+  const btn = e.target.closest('.tab-btn');
+  if (!btn) return;
+  document.querySelectorAll('#imdbFilterTabs .tab-btn').forEach((b) => b.classList.remove('active'));
+  btn.classList.add('active');
+  activeImdbFilter = btn.dataset.imdbFilter;
+  renderImdbCredits();
+});
+
+function matchesImdbFilter(c) {
+  const t = (c.type || '').toLowerCase();
+  if (activeImdbFilter === 'all') return true;
+  if (activeImdbFilter === 'feature') return t.includes('feature') && !t.includes('upcoming');
+  if (activeImdbFilter === 'series') return t.includes('series');
+  if (activeImdbFilter === 'short_mv') return t.includes('short') || t.includes('music video');
+  if (activeImdbFilter === 'upcoming') return t.includes('upcoming') || c.year === 'Upcoming';
+  return true;
+}
+
+function sortCreditsNewestFirst(list) {
+  return [...list].sort((a, b) => {
+    const aUp = String(a.type || '').toLowerCase().includes('upcoming') || a.year === 'Upcoming' ? 1 : 0;
+    const bUp = String(b.type || '').toLowerCase().includes('upcoming') || b.year === 'Upcoming' ? 1 : 0;
+    if (aUp !== bUp) return bUp - aUp; // Upcoming first
+    const ay = parseInt(a.year, 10) || 9999;
+    const by = parseInt(b.year, 10) || 9999;
+    if (ay !== by) return by - ay; // Year descending (2026 -> 2025 -> 2024)
+    const am = parseInt(a.month, 10) || 0;
+    const bm = parseInt(b.month, 10) || 0;
+    return bm - am; // Month descending (Dec 12 -> Nov 11 -> ...)
+  });
+}
+
+function renderImdbCredits() {
+  const grid = document.getElementById('imdbGrid');
+  const strip = document.getElementById('imdbUpcomingStrip');
+  const upPosters = document.getElementById('imdbUpcomingPosters');
+  if (!grid) return;
+
+  const isUpcomingItem = (c) =>
+    String(c.type || '').toLowerCase().includes('upcoming') || c.year === 'Upcoming';
+
+  const visibleAll = APP_DATA.imdb_credits.filter((c) => c.visible !== false);
+  const upAll = visibleAll.filter(isUpcomingItem);
+  const upNoPoster = upAll.filter((u) => !u.poster);
+  const upWithPoster = upAll.filter((u) => Boolean(u.poster));
+  const showUpcomingSection = activeImdbFilter === 'all' || activeImdbFilter === 'upcoming';
+
+  // Tier 1: Tiny Pills for Upcoming WITHOUT posters
+  if (strip) {
+    const showStrip = showUpcomingSection && upNoPoster.length > 0;
+    strip.style.display = showStrip ? 'flex' : 'none';
+    strip.innerHTML = showStrip
+      ? `<span class="upcoming-strip-label">UPCOMING (ANNOUNCED):</span>` +
+        upNoPoster.map((u) => {
+          const cleanType = String(u.type || 'Feature Film').replace(/\s*\(Upcoming\)/i, '');
+          const href = u.imdb_url || 'https://www.imdb.com/name/nm14584826/';
+          const castTxt = u.cast ? ` • ${u.cast}` : '';
+          return `
+            <a href="${href}" target="_blank" rel="noopener noreferrer" class="upcoming-mini-pill" title="Open on IMDb">
+              <span class="mini-icon">◆</span>
+              <strong>${u.title}</strong>
+              <span class="mini-type">• ${cleanType}${castTxt} ↗</span>
+            </a>
+          `;
+        }).join('')
+      : '';
+  }
+
+  // Tier 2: Small Compact Poster Cards for Upcoming WITH posters
+  if (upPosters) {
+    const showUpGrid = showUpcomingSection && upWithPoster.length > 0;
+    upPosters.style.display = showUpGrid ? 'grid' : 'none';
+    upPosters.innerHTML = showUpGrid
+      ? upWithPoster.map((u) => {
+          const href = u.imdb_url || 'https://www.imdb.com/name/nm14584826/';
+          const cleanType = String(u.type || 'Feature Film').replace(/\s*\(Upcoming\)/i, '');
+          return `
+            <a href="${href}" target="_blank" rel="noopener noreferrer" class="imdb-card" title="View ${u.title} on IMDb">
+              <div class="imdb-poster">
+                <img src="${u.poster}" alt="${u.title}" draggable="false" />
+              </div>
+              <div class="imdb-body">
+                <span class="imdb-year">UPCOMING • ${cleanType}</span>
+                <h4>${u.title}</h4>
+                ${u.cast ? `<div class="imdb-cast"><strong>Cast:</strong> ${u.cast}</div>` : ''}
+              </div>
+            </a>
+          `;
+        }).join('')
+      : '';
+  }
+
+  // Tier 3: Main Big 2:3 Poster Grid for Released Credits
+  const filtered = visibleAll.filter((c) => !isUpcomingItem(c) && matchesImdbFilter(c));
+  const list = sortCreditsNewestFirst(filtered);
+
+  const monthNames = ['', 'Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+  grid.innerHTML = activeImdbFilter === 'upcoming' ? '' : list.map((c) => {
+    const mStr = c.month && monthNames[c.month] ? `${monthNames[c.month]} ` : '';
+    const href = c.imdb_url || 'https://www.imdb.com/name/nm14584826/';
+    return `
+      <a href="${href}" target="_blank" rel="noopener noreferrer" class="imdb-card ${c.knownFor ? 'known-for' : ''}" title="View ${c.title} on IMDb">
+        ${c.poster ? `
+          <div class="imdb-poster">
+            <img src="${c.poster}" alt="${c.title}" draggable="false" />
+          </div>
+        ` : `
+          <div class="imdb-slate">
+            <div class="imdb-slate-top">
+              <span class="imdb-year">${mStr}${c.year}</span>
+              ${c.knownFor ? `<span class="imdb-known-pill">KNOWN FOR</span>` : `<span class="imdb-year">${c.dept || 'Color'}</span>`}
+            </div>
+            <div class="imdb-slate-center">${c.title}</div>
+            <span class="imdb-year">${c.type}</span>
+          </div>
+        `}
+        <div class="imdb-body">
+          <span class="imdb-year">${mStr}${c.year} • ${c.type}</span>
+          <h4>${c.title}</h4>
+          <p>${c.role} • <span style="color:var(--amber);">IMDb ↗</span></p>
+          ${c.cast ? `<div class="imdb-cast"><strong>Cast:</strong> ${c.cast}</div>` : ''}
+        </div>
+      </a>
+    `;
+  }).join('');
+}
+
+function renderSkills() {
+  const chips = document.getElementById('skillsChips');
+  if (!chips) return;
+  const prof = APP_DATA.profile || {};
+  const skills = prof.skills || FALLBACK_DATA.profile.skills;
+  chips.innerHTML = skills.map((s) => `<span class="skill-pill">${s}</span>`).join('');
+
+  const company = prof.current_company || 'Ultra Media & Entertainment';
+  const tenure = prof.current_tenure || '2024 – Present (2+ Years)';
+  const totalExp = prof.total_experience || '6+ Years in DI & Post-Production';
+  const companyLink = prof.company_url
+    ? `<a href="${prof.company_url}" target="_blank" rel="noopener noreferrer" style="color:#fff; text-decoration:underline;">${company} ↗</a>`
+    : `<strong>${company}</strong>`;
+
+  const jobBadge = document.getElementById('currentJobBadge');
+  if (jobBadge) {
+    jobBadge.innerHTML = `<span class="job-dot"></span><span>Currently at ${companyLink} &bull; ${tenure}</span>`;
+  }
+  const bioComp = document.getElementById('bioCompany');
+  if (bioComp) bioComp.innerHTML = `${companyLink} (${tenure})`;
+  const bioTot = document.getElementById('bioTotalExp');
+  if (bioTot) bioTot.textContent = totalExp;
+}
+
+let toastTimer;
+function showDemoToast(msg) {
+  const toast = document.getElementById('demoToast');
+  toast.textContent = msg;
+  toast.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => toast.classList.remove('show'), 3200);
+}
+
+async function initApp() {
+  try {
+    const res = await fetch('portfolio_data.json');
+    if (res.ok) {
+      APP_DATA = await res.json();
+      activeProjectId = APP_DATA.before_after[0].id;
+    }
+  } catch (_) {}
+  renderProjects();
+  renderNodes();
+  updateNodeVisual();
+  renderAiWork();
+  renderUpcoming();
+  renderImdbCredits();
+  renderSkills();
+}
+
+initApp();

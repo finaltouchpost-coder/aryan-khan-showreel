@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Aryan Khan — Before &amp; After DI Grading Showcase</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body data-full-before-after="true" oncontextmenu="return false;">
+  <header class="site-header">
+    <div class="container header-inner">
+      <a href="index.html" class="brand">
+        <img src="assets/finaltouchpost_logo_cropped.png" alt="Final Touch Post Logo" class="brand-logo" />
+        <div class="brand-text">
+          <span class="brand-name">ARYAN KHAN</span>
+          <span class="brand-role">SENIOR DI COLORIST &amp; AI ARTIST • BEFORE &amp; AFTER VAULT</span>
+        </div>
+      </a>
+
+      <nav class="nav-links">
+        <a href="index.html">← Back to Main Showreel</a>
+        <a href="index.html#advanced-grading">Advanced Grading</a>
+        <a href="index.html#imdb-credits">IMDb Credits</a>
+      </nav>
+
+      <div class="header-actions">
+        <a href="index.html" class="btn btn-primary btn-sm">Main Portfolio</a>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <section class="comparison-section">
+      <div class="container">
+        <div class="section-head">
+          <div>
+            <span class="section-tag">FULL BEFORE &amp; AFTER DI ARCHIVE</span>
+            <h2>4-Stage Grading Comparison</h2>
+          </div>
+          <div class="category-tabs" id="categoryTabs">
+            <button class="tab-btn active" data-category="all">All Work</button>
+            <button class="tab-btn" data-category="tvc">TVC / Ads</button>
+            <button class="tab-btn" data-category="songs">Songs / Music Videos</button>
+            <button class="tab-btn" data-category="films">Web Series &amp; Films</button>
+          </div>
+        </div>
+
+        <!-- Stills / Video Mode Switcher -->
+        <div class="media-mode-bar" id="mediaModeBar">
+          <button class="mode-btn active" data-mode="stills">Stills (4-Stage Slider)</button>
+          <button class="mode-btn" data-mode="video">Video (Layer Breakdown)</button>
+        </div>
+
+        <div class="slider-stage-card">
+          <div id="stillsStage">
+            <div class="ba-slider" id="baSlider" oncontextmenu="return false;">
+              <img id="afterImg" src="assets/tvc_after.png" alt="After DI Grade" class="ba-img" draggable="false" />
+              <div class="ba-before-wrap" id="baBeforeWrap">
+                <img id="beforeImg" src="assets/tvc_before.png" alt="Before Log Raw" class="ba-img" draggable="false" />
+              </div>
+
+              <span class="ba-badge ba-badge-left">BEFORE • LOG FOOTAGE</span>
+              <span class="ba-badge ba-badge-right" id="stageRightBadge">STAGE 4 • ADVANCED GRADE</span>
+              <span class="ba-watermark">ARYAN KHAN • DI COLORIST</span>
+
+              <div class="ba-divider" id="baDivider">
+                <div class="ba-handle">
+                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+                    <path d="M15 18l-6-6 6-6" transform="translate(-4, 0)" />
+                    <path d="M9 18l6-6-6-6" transform="translate(4, 0)" />
+                  </svg>
+                </div>
+              </div>
+            </div>
+
+            <!-- 4-Stage Grading Selector -->
+            <div class="stage-selector-bar" id="stageSelectorBar">
+              <span class="stage-bar-label">SELECT GRADING STAGE:</span>
+              <div class="stage-btns">
+                <button class="stage-btn" data-stage="log">1. Log Footage</button>
+                <button class="stage-btn" data-stage="rec709">2. Rec.709</button>
+                <button class="stage-btn" data-stage="base">3. Base Grade</button>
+                <button class="stage-btn active" data-stage="advanced">4. Advanced Grade</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Video Breakdown Stage -->
+          <div id="videoStage" style="display:none;">
+            <div class="video-stage-wrap" oncontextmenu="return false;">
+              <video id="baVideoPlayer" controls controlsList="nodownload" disablePictureInPicture playsinline style="width:100%; height:100%; object-fit:cover; display:none;"></video>
+              <div id="baVideoEmpty" class="video-empty-state">
+                <span class="section-tag">VIDEO BREAKDOWN</span>
+                <h4>No Breakdown Video Uploaded Yet for This Project</h4>
+                <p>Recommended: 10-second breakdown clip (1.5s Log → 1.5s Rec.709 → 2s Layer On/Off → 5s Final Grade). Upload MP4 in Aryan Khan Showreel Manager.</p>
+              </div>
+              <span class="ba-watermark">ARYAN KHAN • DI COLORIST</span>
+            </div>
+          </div>
+
+          <div class="active-project-bar">
+            <div class="proj-info">
+              <span class="proj-cat-pill" id="activeCategoryLabel">TVC / ADS</span>
+              <h3 id="activeTitle">Mumbai Dusk — Commercial TVC (Demo)</h3>
+              <p id="activeDesc">Teal &amp; amber commercial grade on a rain-slicked Indian boulevard.</p>
+            </div>
+            <div class="proj-specs">
+              <div class="spec-box">
+                <span class="spec-k">Camera / Log</span>
+                <span class="spec-v" id="activeCamera">ARRI Alexa Mini LF • LogC4</span>
+              </div>
+              <div class="spec-box">
+                <span class="spec-k">Pipeline</span>
+                <span class="spec-v" id="activePipeline">ACEScct • DaVinci Resolve</span>
+              </div>
+              <div class="spec-box">
+                <span class="spec-k">Deliverable</span>
+                <span class="spec-v" id="activeDeliverable">Rec.709 • 4K Master</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="gallery-header">
+          <h4>All Before / After Projects (Click any thumbnail to inspect all 4 stages)</h4>
+          <span class="gallery-hint">Synced with Aryan Khan Showreel Manager</span>
+        </div>
+        <div id="projects" class="project-grid"></div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <span>&copy; 2026 Aryan Khan • Senior DI Colorist &amp; AI Designer. All Rights Reserved.</span>
+      <span class="footer-right">Final Touch Post • Protected Client Portfolio</span>
+    </div>
+  </footer>
+
+  <script src="app.js"></script>
+</body>
+</html>
