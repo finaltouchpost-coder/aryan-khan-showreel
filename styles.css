@@ -312,6 +312,11 @@ img { -webkit-user-drag: none; user-select: none; }
 .exp-mini-val { font-size: 0.78rem; font-weight: 600; color: var(--text-primary); }
 .company-sub-link { display: inline-block; margin-left: 6px; font-size: 0.72rem; color: var(--cyan); text-decoration: none; }
 .company-sub-link:hover { text-decoration: underline; }
+.skills-split-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.skills-box {
+  background: var(--bg-elevated); border: 1px solid var(--border); border-radius: 10px; padding: 9px 11px;
+}
+.skills-box-primary { border-color: rgba(245, 158, 11, 0.35); background: rgba(245, 158, 11, 0.04); }
 .showreel-center-wrap { max-width: 980px; margin: 0 auto; }
 .showreel-center-wrap .showreel-frame { max-height: 480px; }
 .skill-pill { padding: 4px 10px; font-size: 0.72rem; }

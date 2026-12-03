@@ -572,23 +572,18 @@ function showDemoToast(msg) {
   toastTimer = setTimeout(() => toast.classList.remove('show'), 3200);
 }
 
-function renderMultiBeforeAfter() {
-  const multiGrid = document.getElementById('multiBaGrid');
-  if (!multiGrid) return;
-  const list = activeFilter === 'all'
-    ? APP_DATA.before_after
-    : APP_DATA.before_after.filter((p) => p.category === activeFilter);
-
-  multiGrid.innerHTML = list.map((p, idx) => `
+function _renderMultiGridInto(containerEl, list, prefix) {
+  if (!containerEl) return;
+  containerEl.innerHTML = list.map((p, idx) => `
     <div class="slider-stage-card" data-card-id="${p.id}">
-      <div class="ba-slider multi-slider" id="multiSlider_${idx}" oncontextmenu="return false;">
-        <img id="multiAfter_${idx}" src="${p.afterImg}" alt="After" class="ba-img" draggable="false" />
-        <div class="ba-before-wrap" id="multiWrap_${idx}">
+      <div class="ba-slider multi-slider" id="${prefix}Slider_${idx}" oncontextmenu="return false;">
+        <img id="${prefix}After_${idx}" src="${p.afterImg}" alt="After" class="ba-img" draggable="false" />
+        <div class="ba-before-wrap" id="${prefix}Wrap_${idx}">
           <img src="${p.beforeImg}" alt="Before" class="ba-img" draggable="false" />
         </div>
-        <span class="ba-badge ba-badge-left">RAW / LOG</span>
-        <span class="ba-badge ba-badge-right" id="multiBadge_${idx}">ADVANCED GRADE</span>
-        <div class="ba-divider" id="multiDiv_${idx}">
+        <button type="button" class="ba-badge ba-badge-left" onclick="snapNamedSlider('${prefix}', ${idx}, 100)">RAW</button>
+        <button type="button" class="ba-badge ba-badge-right" id="${prefix}Badge_${idx}" onclick="snapNamedSlider('${prefix}', ${idx}, 0)">GRADED</button>
+        <div class="ba-divider" id="${prefix}Div_${idx}">
           <div class="ba-handle">
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
               <path d="M15 18l-6-6 6-6" transform="translate(-4, 0)" />
@@ -600,12 +595,12 @@ function renderMultiBeforeAfter() {
 
       <div class="stage-selector-bar">
         <div class="stage-btns">
-          <button class="stage-btn" onclick="setMultiStage(${idx}, '${p.id}', 'log', this)">1. Log</button>
-          <button class="stage-btn" onclick="setMultiStage(${idx}, '${p.id}', 'rec709', this)">2. Rec.709</button>
-          <button class="stage-btn" onclick="setMultiStage(${idx}, '${p.id}', 'base', this)">3. Base</button>
-          <button class="stage-btn active" onclick="setMultiStage(${idx}, '${p.id}', 'advanced', this)">4. Advanced</button>
+          <button class="stage-btn" onclick="setNamedStage('${prefix}', ${idx}, '${p.id}', 'log', this)">1. Log</button>
+          <button class="stage-btn" onclick="setNamedStage('${prefix}', ${idx}, '${p.id}', 'rec709', this)">2. Rec.709</button>
+          <button class="stage-btn" onclick="setNamedStage('${prefix}', ${idx}, '${p.id}', 'base', this)">3. Base</button>
+          <button class="stage-btn active" onclick="setNamedStage('${prefix}', ${idx}, '${p.id}', 'advanced', this)">4. Advanced</button>
         </div>
-        ${p.videoUrl ? `<a href="${p.videoUrl}" target="_blank" class="btn btn-secondary btn-sm">Video Breakdown ↗</a>` : ''}
+        ${p.videoUrl ? `<a href="${p.videoUrl}" target="_blank" class="btn btn-secondary btn-sm">Video ↗</a>` : ''}
       </div>
 
       <div class="active-project-bar">
@@ -616,42 +611,59 @@ function renderMultiBeforeAfter() {
         </div>
         <div class="proj-specs">
           <div class="spec-box"><span class="spec-k">Camera</span><span class="spec-v">${p.camera}</span></div>
-          <div class="spec-box"><span class="spec-k">Pipeline</span><span class="spec-v">${p.pipeline}</span></div>
+          <div class="spec-box"><span class="spec-k">Color Space</span><span class="spec-v">${p.pipeline}</span></div>
         </div>
       </div>
     </div>
   `).join('');
 
   list.forEach((_, idx) => {
-    const sl = document.getElementById(`multiSlider_${idx}`);
-    const wr = document.getElementById(`multiWrap_${idx}`);
-    const dv = document.getElementById(`multiDiv_${idx}`);
+    const sl = document.getElementById(`${prefix}Slider_${idx}`);
+    const wr = document.getElementById(`${prefix}Wrap_${idx}`);
+    const dv = document.getElementById(`${prefix}Div_${idx}`);
     if (!sl || !wr || !dv) return;
     let down = false;
     const move = (cx) => {
       const r = sl.getBoundingClientRect();
-      const pct = Math.max(2, Math.min(98, ((cx - r.left) / r.width) * 100));
+      const pct = Math.max(0, Math.min(100, ((cx - r.left) / r.width) * 100));
       wr.style.clipPath = `inset(0 ${100 - pct}% 0 0)`;
       dv.style.left = `${pct}%`;
     };
-    sl.addEventListener('mousedown', (e) => { down = true; move(e.clientX); });
+    sl.addEventListener('mousedown', (e) => {
+      if (e.target.tagName === 'BUTTON') return;
+      e.preventDefault();
+      down = true;
+      move(e.clientX);
+    });
     window.addEventListener('mouseup', () => { down = false; });
-    window.addEventListener('mousemove', (e) => { if (down) move(e.clientX); });
+    window.addEventListener('mousemove', (e) => {
+      if (!down) return;
+      e.preventDefault();
+      move(e.clientX);
+    });
     sl.addEventListener('touchstart', (e) => { down = true; move(e.touches[0].clientX); }, { passive: true });
     window.addEventListener('touchend', () => { down = false; });
     window.addEventListener('touchmove', (e) => { if (down) move(e.touches[0].clientX); }, { passive: true });
   });
 }
 
-function setMultiStage(idx, projId, stage, btnEl) {
+function snapNamedSlider(prefix, idx, pct) {
+  const wr = document.getElementById(`${prefix}Wrap_${idx}`);
+  const dv = document.getElementById(`${prefix}Div_${idx}`);
+  if (!wr || !dv) return;
+  wr.style.clipPath = `inset(0 ${100 - pct}% 0 0)`;
+  dv.style.left = `${pct}%`;
+}
+
+function setNamedStage(prefix, idx, projId, stage, btnEl) {
   const proj = APP_DATA.before_after.find((p) => p.id === projId);
   if (!proj) return;
-  const img = document.getElementById(`multiAfter_${idx}`);
-  const badge = document.getElementById(`multiBadge_${idx}`);
+  const img = document.getElementById(`${prefix}After_${idx}`);
+  const badge = document.getElementById(`${prefix}Badge_${idx}`);
   btnEl.parentElement.querySelectorAll('.stage-btn').forEach((b) => b.classList.remove('active'));
   btnEl.classList.add('active');
   if (stage === 'log') {
-    img.src = proj.beforeImg; img.style.filter = 'none'; badge.textContent = 'LOG FOOTAGE';
+    img.src = proj.beforeImg; img.style.filter = 'none'; badge.textContent = 'LOG';
   } else if (stage === 'rec709') {
     img.src = proj.rec709Img || proj.afterImg;
     img.style.filter = proj.rec709Img ? 'none' : 'saturate(0.65) contrast(0.88) brightness(1.04)';
@@ -661,7 +673,25 @@ function setMultiStage(idx, projId, stage, btnEl) {
     img.style.filter = proj.baseImg ? 'none' : 'saturate(0.84) contrast(0.95) brightness(1.01)';
     badge.textContent = 'BASE GRADE';
   } else {
-    img.src = proj.afterImg; img.style.filter = 'none'; badge.textContent = 'ADVANCED GRADE';
+    img.src = proj.afterImg; img.style.filter = 'none'; badge.textContent = 'GRADED';
+  }
+}
+
+function renderMultiBeforeAfter() {
+  const multiGrid = document.getElementById('multiBaGrid');
+  if (multiGrid) {
+    const list = activeFilter === 'all'
+      ? APP_DATA.before_after
+      : APP_DATA.before_after.filter((p) => p.category === activeFilter);
+    _renderMultiGridInto(multiGrid, list, 'full');
+  }
+  const mainGrid = document.getElementById('mainMultiBaGrid');
+  if (mainGrid) {
+    const featured = APP_DATA.before_after.filter((p) => p.mainPage !== false);
+    const list = (activeFilter === 'all'
+      ? featured
+      : featured.filter((p) => p.category === activeFilter)).slice(0, 4);
+    _renderMultiGridInto(mainGrid, list, 'main');
   }
 }
 
