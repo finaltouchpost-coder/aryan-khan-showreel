@@ -38,72 +38,89 @@
   </header>
 
   <main id="top">
-    <!-- Hero + Showreel Section -->
+    <!-- Top Compact Resume Intro + Showreel Section -->
     <section id="showreel" class="hero-section">
-      <div class="container hero-grid">
-        <div class="hero-copy">
-          <div class="eyebrow">
-            <span class="dot-amber"></span>
-            <span>ARYAN KHAN • SENIOR DI COLORIST &amp; AI ARTIST</span>
-          </div>
-          <div class="current-job-pill" id="currentJobBadge">
-            <img src="assets/ultra_logo.png" alt="Ultra Media & Entertainment" class="ultra-badge-logo" />
-            <span>Currently Senior DI Colorist at <a href="https://www.ultraindia.com/" target="_blank" rel="noopener noreferrer" style="color:#fff; text-decoration:underline;"><strong>Ultra Media &amp; Entertainment</strong> ↗</a> &bull; 2024 – Present (2+ Years)</span>
-          </div>
-          <h1>Shaping <span class="gradient-text">Cinematic Palettes</span> &amp; <span class="gradient-text">AI Visuals</span>.</h1>
-          <p class="hero-desc">
-            Translating narrative emotion into visual identity. <strong>Senior DI Colorist &amp; AI Artist</strong>
-            currently at <strong>Ultra Media &amp; Entertainment</strong> (<strong>6+ Years Total Experience</strong>),
-            mastering in <strong>ACES / ACEScct</strong> &amp; <strong>DaVinci Wide Gamut (DWG)</strong> with Print Film Emulation,
-            HDR10 / DCI-P3 finishing, and AI-integrated shots for <strong>Feature Films</strong>, <strong>OTT Series</strong>, and <strong>TVCs</strong>.
-          </p>
-
-          <div class="skills-block hero-skills-block">
-            <span class="skills-title">SOFTWARE &amp; PIPELINE EXPERTISE (RESUME SNAPSHOT)</span>
-            <div class="skills-chips" id="skillsChips"></div>
-          </div>
-
-          <div class="hero-cta">
-            <a href="before-after.html" class="btn btn-primary">Explore Before / After →</a>
-            <a href="https://www.imdb.com/name/nm14584826/" target="_blank" rel="noopener" class="btn btn-secondary">IMDb Profile ↗</a>
-            <a href="https://www.instagram.com/finaltouchpost/" target="_blank" rel="noopener" class="btn btn-secondary">Instagram (@finaltouchpost) ↗</a>
-            <a href="#about" class="btn btn-ghost">Software &amp; Resume ↓</a>
-          </div>
-
-          <div class="stats-row">
-            <div class="stat-item">
-              <span class="stat-val">ACEScct &amp; DWG</span>
-              <span class="stat-lbl">Color-Managed DI Pipeline</span>
+      <div class="container">
+        <!-- Compact Top Resume & Current Role Strip -->
+        <div id="about" class="top-resume-strip">
+          <div class="top-resume-left">
+            <div class="eyebrow" style="margin-bottom:4px;">
+              <span class="dot-amber"></span>
+              <span>ARYAN KHAN • SENIOR DI COLORIST &amp; AI ARTIST</span>
             </div>
-            <div class="stat-item">
-              <span class="stat-val">AI + DI Finishing</span>
-              <span class="stat-lbl">Generative &amp; Neural Workflows</span>
+            <h1 class="compact-h1">Shaping <span class="gradient-text">Cinematic Palettes</span> &amp; <span class="gradient-text">AI Visuals</span>.</h1>
+            <p id="bioText" class="compact-bio">
+              Collaborating with directors and cinematographers across feature films, OTT series, music videos, and commercials —
+              bridging <strong>ACES / DaVinci Wide Gamut</strong> color science with Print Film Emulation and AI visual finishing.
+            </p>
+            <div class="top-exp-row">
+              <div class="top-exp-pill">
+                <img src="assets/ultra_logo.png" alt="Ultra Media & Entertainment" class="ultra-inline-logo" />
+                <div>
+                  <span class="exp-mini-lbl">CURRENTLY SENIOR DI COLORIST AT</span>
+                  <div class="exp-mini-val">
+                    <span id="bioCompany"><strong>Ultra Media &amp; Entertainment</strong> (2024 – Present • 2+ Years)</span>
+                    <a href="https://www.ultraindia.com/" target="_blank" rel="noopener noreferrer" class="company-sub-link">ultraindia.com ↗</a>
+                  </div>
+                </div>
+              </div>
+              <div class="top-exp-pill">
+                <div>
+                  <span class="exp-mini-lbl">TOTAL EXPERIENCE</span>
+                  <div class="exp-mini-val" id="bioTotalExp">6+ Years in DI &amp; Post-Production</div>
+                </div>
+              </div>
             </div>
-            <div class="stat-item">
-              <span class="stat-val">No-Download</span>
-              <span class="stat-lbl">Protected Client Preview</span>
+          </div>
+
+          <div class="top-resume-right">
+            <div class="skills-block" style="margin-bottom:10px;">
+              <span class="skills-title" style="margin-bottom:6px;">SOFTWARE &amp; PIPELINE EXPERTISE</span>
+              <div class="skills-chips" id="skillsChips"></div>
+            </div>
+            <div class="hero-cta" style="margin-bottom:0;">
+              <a href="before-after.html" class="btn btn-primary btn-sm">Explore Before / After →</a>
+              <a href="https://www.imdb.com/name/nm14584826/" target="_blank" rel="noopener" class="btn btn-secondary btn-sm">IMDb • nm14584826 ↗</a>
+              <a href="https://www.instagram.com/finaltouchpost/" target="_blank" rel="noopener" class="btn btn-secondary btn-sm">Instagram • @finaltouchpost ↗</a>
+              <button class="btn btn-ghost btn-sm" onclick="showDemoToast('Resume PDF will be linked from 00_SHOWREEL_/02_RESUME_AND_BIO')">Resume PDF (Soon)</button>
             </div>
           </div>
         </div>
 
-        <!-- Protected Showreel Video Frame -->
-        <div class="showreel-frame-wrap">
-          <div class="showreel-frame" id="showreelPlayer">
-            <div class="showreel-overlay-guard" oncontextmenu="return false;"></div>
-            <div class="watermark-tag">FINAL TOUCH POST • PREVIEW ONLY</div>
-            <div class="showreel-placeholder">
-              <div class="play-ring" onclick="showDemoToast('Final Master Showreel video will play here (00_SHOWREEL_/01_MASTER_SHOWREEL)')">
-                <svg width="28" height="28" viewBox="0 0 24 24" fill="currentColor">
-                  <path d="M8 5v14l11-7z" />
-                </svg>
+        <!-- Compact Showreel Video + Finishing Highlights -->
+        <div class="hero-grid compact-hero-grid">
+          <div class="showreel-frame-wrap">
+            <div class="showreel-frame" id="showreelPlayer">
+              <div class="showreel-overlay-guard" oncontextmenu="return false;"></div>
+              <div class="watermark-tag">ARYAN KHAN • PREVIEW ONLY</div>
+              <div class="showreel-placeholder">
+                <div class="play-ring" onclick="showDemoToast('Final Master Showreel video will play here (00_SHOWREEL_/01_MASTER_SHOWREEL)')">
+                  <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor">
+                    <path d="M8 5v14l11-7z" />
+                  </svg>
+                </div>
+                <p class="placeholder-title">2026 DI Colorist &amp; AI Showreel</p>
+                <p class="placeholder-sub">Protected Stream • No-Download Enabled</p>
               </div>
-              <p class="placeholder-title">2026 DI Colorist &amp; AI Showreel</p>
-              <p class="placeholder-sub">Protected Stream • No-Download Enabled</p>
+              <div class="player-bar">
+                <span>00:00 / 01:45</span>
+                <div class="progress-track"><div class="progress-fill"></div></div>
+                <span>4K DCI</span>
+              </div>
             </div>
-            <div class="player-bar">
-              <span>00:00 / 01:45</span>
-              <div class="progress-track"><div class="progress-fill"></div></div>
-              <span>4K DCI</span>
+          </div>
+
+          <div class="studio-card compact-studio-card">
+            <h3>Aryan Khan — DI &amp; AI Finishing</h3>
+            <ul class="eco-list">
+              <li><span>01</span> Theatrical &amp; OTT Color Grading (ACEScct / DWG)</li>
+              <li><span>02</span> TVC / Ads, Music Videos, Web Series &amp; Feature Films</li>
+              <li><span>03</span> AI Visual Design &amp; Neural DI Finishing</li>
+            </ul>
+            <div class="stats-row" style="margin-top:14px; padding-top:12px;">
+              <div class="stat-item"><span class="stat-val">ACEScct &amp; DWG</span><span class="stat-lbl">Color-Managed</span></div>
+              <div class="stat-item"><span class="stat-val">4K / HDR10 / P3</span><span class="stat-lbl">OTT &amp; Theatrical</span></div>
+              <div class="stat-item"><span class="stat-val">No-Download</span><span class="stat-lbl">Client Preview</span></div>
             </div>
           </div>
         </div>
@@ -314,51 +331,6 @@
       </div>
     </section>
 
-    <!-- Bio, Software Skills & Studio Section -->
-    <section id="about" class="about-section">
-      <div class="container about-grid">
-        <div class="about-card">
-          <span class="section-tag">SENIOR DI COLORIST &amp; AI ARTIST • RESUME PROFILE</span>
-          <h2>Aryan Khan</h2>
-          <p id="bioText">
-            <strong>Senior DI Colorist &amp; AI Artist</strong> currently working at <strong>Ultra Media &amp; Entertainment</strong>
-            (2024 – Present • 2+ Years). Collaborating with directors and cinematographers across feature films,
-            prestigious OTT series, music videos, and commercials — bridging ACES / DaVinci Wide Gamut color science
-            with Print Film Emulation and AI visual finishing.
-          </p>
-
-          <div class="exp-grid" id="expGrid">
-            <div class="exp-box">
-              <span class="spec-k">Current Studio</span>
-              <span class="spec-v" id="bioCompany">Ultra Media &amp; Entertainment (2024 – Present • 2+ Years)</span>
-            </div>
-            <div class="exp-box">
-              <span class="spec-k">Total Experience</span>
-              <span class="spec-v" id="bioTotalExp">6+ Years in DI &amp; Post-Production</span>
-            </div>
-          </div>
-
-          <div class="social-row">
-            <a href="https://www.imdb.com/name/nm14584826/" target="_blank" rel="noopener" class="social-chip">IMDb • nm14584826 ↗</a>
-            <a href="https://www.instagram.com/finaltouchpost/" target="_blank" rel="noopener" class="social-chip">Instagram • @finaltouchpost ↗</a>
-            <a href="#before-after" class="social-chip" onclick="showDemoToast('Resume PDF download will be wired here')">Resume PDF (Soon)</a>
-          </div>
-        </div>
-
-        <div class="studio-card">
-          <div class="studio-logos">
-            <img src="assets/ultra_logo.png" alt="Ultra Media & Entertainment" />
-            <img src="assets/finaltouchpost_logo_cropped.png" alt="Final Touch Post" />
-          </div>
-          <h3>Aryan Khan — DI &amp; AI Finishing</h3>
-          <ul class="eco-list">
-            <li><span>01</span> Theatrical &amp; OTT Color Grading (ACEScct / DWG)</li>
-            <li><span>02</span> TVC / Ads, Music Videos, Web Series &amp; Feature Films</li>
-            <li><span>03</span> AI Visual Design &amp; Neural DI Finishing</li>
-          </ul>
-        </div>
-      </div>
-    </section>
   </main>
 
   <footer class="site-footer">
